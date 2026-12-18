@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Só entra quem tem e-mail verificado @rpmdobrasil.com.br
+    function isRpm() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@rpmdobrasil[.]com[.]br$');
+    }
+
+    // Trava básica contra fraude: cada gravação só pode somar até 200 pontos na temporada
+    function okPts() {
+      let n = request.resource.data;
+      return n.seasonPts is int && n.totalPts is int
+        && ((resource == null && n.seasonPts <= 200)
+         || (resource != null && n.season != resource.data.season && n.seasonPts <= 200)
+         || (resource != null && n.season == resource.data.season
+             && n.seasonPts >= resource.data.seasonPts
+             && n.seasonPts <= resource.data.seasonPts + 200));
+    }
+
+    // Gestores que aprovam a passagem de nível nos idiomas (mesma lista de CFG.admins no index.html)
+    function isAdmin() {
+      return isRpm() && request.auth.token.email in ['gabriel.rocha@rpmdobrasil.com.br'];
+    }
+
+    // Pedidos de avaliação dos idiomas: a pessoa cria/renova o próprio pedido como "pendente";
+    // só o gestor aprova ou reprova.
+    match /aprovacoes/{id} {
+      allow read: if isRpm() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create, update: if isRpm() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pendente'
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isRpm();
+      allow create, update: if isRpm() && request.auth.uid == uid && okPts();
+      allow delete: if false;
+    }
+  }
+}
