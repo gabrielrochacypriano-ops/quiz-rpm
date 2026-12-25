@@ -8,16 +8,22 @@ Tudo está em um arquivo só: `index.html`. Sem o Firebase configurado ele roda 
 
 1. Em https://console.firebase.google.com crie um projeto (ex.: `quiz-rpm`). Pode ser o mesmo esquema do EVO.
 2. **Authentication → Sign-in method →** ative **Google**.
-3. **Authentication → Settings → Authorized domains →** adicione `quiz-rpm.netlify.app` (ou o domínio onde o app ficar).
+3. **Authentication → Settings → Authorized domains →** adicione `gabrielrochacypriano-ops.github.io` (o domínio onde o app fica).
 4. **Firestore Database →** criar banco (modo produção) **→ Rules →** cole o conteúdo de `firestore.rules` e publique.
 5. **Configurações do projeto → Seus apps → Web (</>)** → copie o `firebaseConfig`.
 6. No `index.html`, troque `firebase: null,` por:
    ```js
    firebase: { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." },
    ```
-7. Hospedagem: Netlify (projeto `quiz-rpm`, ligado ao repositório `quiz-rpm` do GitHub, branch `main`, pasta raiz, sem comando de build). Cada envio para o GitHub publica sozinho.
+7. Hospedagem: GitHub Pages do repositório `gabrielrochacypriano-ops/quiz-rpm` (branch `main`, pasta raiz). Cada envio para o GitHub publica sozinho em https://gabrielrochacypriano-ops.github.io/quiz-rpm/ (leva 1 a 2 minutos).
 
 A restrição de domínio está em três camadas: o Google já mostra só contas `@rpmdobrasil.com.br` (parâmetro `hd`), o app recusa qualquer outro e-mail, e as regras do Firestore bloqueiam quem não for do domínio.
+
+## Como os dados ficam no Firestore
+- `users/{uid}`: progresso completo da pessoa (campo `stateJson`, em texto). Só a própria pessoa lê e grava.
+- `rank/{uid}`: só o placar (nome, foto, pontos da temporada, total, nota do teste da semana). Toda a empresa lê; é o que o ranking carrega.
+- `aprovacoes/{uid__lingua__nivel}`: pedidos de avaliação dos idiomas.
+- Ao mudar o `firestore.rules`, cole de novo no console (Firestore → Regras) e publique **antes** de enviar o `index.html` novo.
 
 ## Idiomas: fases, provas e aprovação do gestor
 - Cada língua tem 20 fases: Iniciante, Intermediário, Avançado e Fluente, de 1 a 5.
@@ -39,4 +45,4 @@ Sem a URL, o app corrige só pela resposta esperada (com tolerância a acentos e
 No topo do `<script>`, objeto `CFG`: teto diário, pontos por atividade, bônus, fim de semana sem pontos e a lista `prizes`.
 
 ## Limite conhecido
-Os pontos são calculados no navegador. As regras do Firestore limitam cada gravação a +200 pts, mas uma pessoa com conhecimento técnico ainda conseguiria forçar pontos. Antes de valer prêmio de valor alto, o próximo passo é mover o cálculo para Cloud Functions.
+Os pontos são calculados no navegador. As regras do Firestore limitam cada gravação do ranking a +400 pts, mas uma pessoa com conhecimento técnico ainda conseguiria forçar pontos. Antes de valer prêmio de valor alto, o próximo passo é mover o cálculo para Cloud Functions.

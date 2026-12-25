@@ -7,14 +7,19 @@
 <meta name="claude:search" content="QUIZ RPM é um app de estudos corporativo em azul e branco, com um feed vertical no estilo Reels: um desafio por tela, deslizando para cima. Mistura perguntas de impostos, vendas, negociação e liderança, exercícios rápidos de sete idiomas e leituras de 2 minutos sobre livros de negócios. Tem pontos com teto diário, sequência e ranking mensal com pódio, lembrando Duolingo, Kahoot e Instagram.">
 <meta name="theme-color" content="#0a2a73">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: confiante e simples, como um app de treino interno bem acabado.
    IDEA: um feed de stories de estudo; o rolamento que a RPM vende é o emblema.
    PICTURE: cada tela é um cartão com faixa azul (a pergunta) e base branca (as respostas).
    COLOUR and TYPE: azul profundo RPM + branco, azul vivo de ação; Outfit nos títulos, Inter no texto.
    LAYOUT: barra lateral no PC com o feed numa coluna central; no celular, feed em tela cheia e barra inferior. */
-:root{color-scheme:light dark;--bg:light-dark(#f2f6fd,#061430);--card:light-dark(#fff,#0c1f45);--ink:light-dark(#0a1a3a,#e9f0ff);--mut:light-dark(#53658c,#9db0d8);--line:light-dark(#d9e3f4,#1d3a72);--blue:light-dark(#1652d9,#5b93ff);--blue2:light-dark(#0e3fb0,#87b0ff);--sky:light-dark(#e6eeff,#132f68);--deep:#0a2a73;--ok:light-dark(#0f8f47,#3fd383);--okb:light-dark(#e3f7ea,#0f3a26);--bad:light-dark(#cf2d2d,#ff7676);--badb:light-dark(#fde8e8,#45161a);--gold:#f0b400}
+:root{--bg:#f2f6fd;--card:#fff;--ink:#0a1a3a;--mut:#53658c;--line:#d9e3f4;--blue:#1652d9;--blue2:#0e3fb0;--sky:#e6eeff;--deep:#0a2a73;--ok:#0f8f47;--okb:#e3f7ea;--bad:#cf2d2d;--badb:#fde8e8;--gold:#f0b400}
+@supports (color: light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f2f6fd,#061430);--card:light-dark(#fff,#0c1f45);--ink:light-dark(#0a1a3a,#e9f0ff);--mut:light-dark(#53658c,#9db0d8);--line:light-dark(#d9e3f4,#1d3a72);--blue:light-dark(#1652d9,#5b93ff);--blue2:light-dark(#0e3fb0,#87b0ff);--sky:light-dark(#e6eeff,#132f68);--deep:#0a2a73;--ok:light-dark(#0f8f47,#3fd383);--okb:light-dark(#e3f7ea,#0f3a26);--bad:light-dark(#cf2d2d,#ff7676);--badb:light-dark(#fde8e8,#45161a);--gold:#f0b400}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -48,9 +53,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .btn.ghost{background:transparent;color:var(--blue);box-shadow:none;border:1.5px solid var(--line)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 @media(max-width:760px){.login{grid-template-columns:1fr}.lg-art{padding:32px 22px;gap:14px}.lg-art .bear{width:120px}.lg-art p{font-size:16px}}
+.boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:linear-gradient(150deg,#0a2a73 0%,#1652d9 100%);color:#fff;z-index:50;text-align:center;padding:24px}.boot svg{width:96px;height:96px;animation:rot 2.4s linear infinite}.boot b{font-family:Outfit,Inter,sans-serif;font-size:28px}.boot span{opacity:.85;max-width:30ch}.boot .btn{background:#fff;color:#0a2a73;box-shadow:none}
 .spin{animation:rot 18s linear infinite;transform-origin:100px 100px}
 @keyframes rot{to{transform:rotate(360deg)}}
 </style>
+<div id="boot" class="boot" role="status" aria-live="polite"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bearing"/></svg><b>QUIZ RPM</b><span id="bootMsg">Carregando…</span><button class="btn" id="bootTry" type="button" hidden>Tentar de novo</button></div>
 <div id="login" class="login" hidden>
   <div class="lg-art">
     <svg class="bear" viewBox="0 0 200 200" aria-hidden="true"><use href="#bearing"/></svg>
@@ -99,12 +106,14 @@ html.feedmode .app{height:100%;min-height:0}
 .brand svg{width:38px;height:38px}
 .nav{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;border:0;background:transparent;color:#c9d8ff;font-weight:500;text-align:left}
 .nav:hover{background:#ffffff14;color:#fff}.nav.on{background:#ffffff;color:var(--deep)}
+.side .musbtn.on{background:transparent;color:#fff}.side .musbtn.on::after{content:'tocando';margin-left:auto;font-size:11px;opacity:.7}
 .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid #ffffff22;font-size:14px}
 .me b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
 .musbtn{position:relative}.musbtn.off{opacity:.45}.musbtn.off::after{content:'';position:absolute;width:26px;height:2px;background:currentColor;transform:rotate(-45deg)}.musbtn.on svg{animation:mus 1.6s ease-in-out infinite}@keyframes mus{50%{transform:translateY(-2px)}}
 .muspop{position:fixed;right:12px;top:62px;z-index:60;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px #0003}
+.muspop.lado{right:auto;left:250px;top:auto;bottom:24px}.side .musbtn.off{opacity:.75}.side .musbtn.off::after{content:'desligada';position:static;width:auto;height:auto;background:none;transform:none;margin-left:auto;font-size:11px;opacity:.8}
 .muspop b{display:block;font-size:15px}.muspop small{display:block;color:var(--mut,#6b7a99);margin:2px 0 10px}.muspop .row2{display:flex;gap:8px}.muspop input{width:100%;margin:6px 0 10px}
 .iconbtn{border:0;background:transparent;color:inherit;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .iconbtn:hover{background:#0000000d}
@@ -129,6 +138,7 @@ main.full{padding:0;max-width:none}
     <button class="nav" data-act="go:ranking"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>Ranking</button>
     <button class="nav" data-act="go:perfil"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Meu perfil</button>
     <button class="nav" data-act="go:regras"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Regras e prêmios</button>
+    <button class="nav musbtn" id="musSide" aria-label="Música de fundo"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Música</button>
     <div class="me" id="meSide"></div>
   </aside>
   <div style="display:flex;flex-direction:column;min-height:0">
@@ -248,7 +258,8 @@ main.full{padding:0;max-width:none}
 .seg button.on{background:var(--card);color:var(--blue);box-shadow:0 1px 3px #0001}
 .seg button.on.off{color:var(--bad)}
 .shh{font-size:13px;font-weight:600;color:var(--blue);margin:10px 0 0}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:130;box-shadow:0 6px 20px #0003;animation:tin .25s;white-space:nowrap}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:130;box-shadow:0 6px 20px #0003;animation:tin .25s;width:max-content;max-width:calc(100vw - 24px);text-align:center;line-height:1.35}
+body.duo-on .toast{top:58px}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
 </style>
 
@@ -307,7 +318,7 @@ body.duo-on{overflow:hidden}
 .duo-nova b{font-size:30px;font-weight:800;line-height:1.25}
 .duo-nova span{font-size:19px;color:var(--dm)}
 .duo-dica{font-size:17px;line-height:1.55;font-weight:600;border:2px solid var(--dl);border-radius:16px;padding:16px}
-.duo-end{align-items:center;justify-content:center;text-align:center}
+.duo-end{align-items:center;justify-content:flex-start;text-align:center}.duo-end::before,.duo-end::after{content:'';flex:1 1 0;min-height:0}
 .duo-troph{font-size:84px}
 .duo-end h2{font-size:28px;font-weight:800;color:#ffc800;margin:8px 0}
 .duo-end p{color:var(--dm);font-size:16px;max-width:320px}
@@ -1750,7 +1761,7 @@ const MUSICA = (() => {
     return el; };
   const tocar = f => { if (!cfg.on || pausas.size) return; atual = f; const a = audio(); a.src = MUS_BASE + encodeURIComponent(f[0]); a.play().catch(() => {}); ui(); };
   const retomar = () => { if (!cfg.on || pausas.size) return; const a = audio(); if (a.src && !a.ended) a.play().catch(() => {}); else tocar(prox()); };
-  const ui = () => { const b = document.getElementById('musBtn'); if (b){ b.classList.toggle('off', !cfg.on); b.classList.toggle('on', cfg.on && tocando); }
+  const ui = () => { document.querySelectorAll('#musBtn,#musSide').forEach(b => { b.classList.toggle('off', !cfg.on); b.classList.toggle('on', cfg.on && tocando); });
     const n = document.getElementById('musNome'); if (n) n.textContent = atual ? 'Chopin · ' + atual[1] : 'Piano clássico de Chopin'; };
   return {
     iniciar(){ if (cfg.on && !tocando && !pausas.size) retomar(); },
@@ -1762,8 +1773,8 @@ const MUSICA = (() => {
     get cfg(){ return cfg; }, get falhou(){ return falhas >= 3; }, ui
   };
 })();
-function musPainel(){ const ja = document.getElementById('musPop'); if (ja){ ja.remove(); return; }
-  const p = document.createElement('div'); p.className = 'muspop'; p.id = 'musPop';
+function musPainel(lado){ const ja = document.getElementById('musPop'); if (ja){ ja.remove(); return; }
+  const p = document.createElement('div'); p.className = 'muspop' + (lado ? ' lado' : ''); p.id = 'musPop';
   p.innerHTML = '<b>🎹 Música de fundo</b><small id="musNome"></small>' + (MUSICA.falhou ? '<small style="color:#c62828">Não foi possível tocar aqui. Na prévia do Claude a música externa fica bloqueada; no app publicado ela funciona.</small>' : '') +
     '<label class="small">Volume<input type="range" min="0" max="1" step="0.05" id="musVol"></label><div class="row2"><button class="btn" id="musOn"></button><button class="btn ghost" id="musNx">Próxima ⏭</button></div>' +
     '<small style="margin:10px 0 0">Pausa sozinha nas lições de idiomas. Gravações de Chopin do Musopen, em domínio público.</small>';
@@ -1771,9 +1782,9 @@ function musPainel(){ const ja = document.getElementById('musPop'); if (ja){ ja.
   const on = p.querySelector('#musOn'), lbl = () => on.textContent = MUSICA.cfg.on ? 'Desligar' : 'Ligar';
   lbl(); MUSICA.ui();
   v.oninput = () => MUSICA.volume(+v.value); on.onclick = () => { MUSICA.alternar(); lbl(); }; p.querySelector('#musNx').onclick = () => { if (!MUSICA.cfg.on){ MUSICA.alternar(); lbl(); } MUSICA.pular(); };
-  setTimeout(() => document.addEventListener('click', function fora(e){ if (!p.contains(e.target) && e.target.closest('#musBtn') === null){ p.remove(); document.removeEventListener('click', fora); } }), 0);
+  setTimeout(() => document.addEventListener('click', function fora(e){ if (!p.contains(e.target) && e.target.closest('#musBtn,#musSide') === null){ p.remove(); document.removeEventListener('click', fora); } }), 0);
 }
-document.getElementById('musBtn').addEventListener('click', e => { e.stopPropagation(); MUSICA.iniciar(); musPainel(); });
+document.querySelectorAll('#musBtn,#musSide').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); MUSICA.iniciar(); musPainel(b.id === 'musSide'); }));
 // o navegador só deixa tocar som depois de um toque: começa no primeiro toque dentro do app
 document.addEventListener('pointerdown', function primeira(){ if (U) { MUSICA.iniciar(); document.removeEventListener('pointerdown', primeira); } }, true);
 let lessonCard = null;
@@ -2388,8 +2399,8 @@ function pedirAprovacao(l, para, extra){
   const T = duoTr(l); T.pedido = T.pedido || {};
   const p = Object.assign({ uid: U.uid, nome: U.name, email: U.email, lang: l, para, alvo: FASES.find(f => f.tier === Math.min(para, 3)).i, status: 'pendente', criado: Date.now(), origem: 'prova' }, extra || {});
   if (para === 4) p.alvo = FASES.length;
-  T.pedido[para] = { status: 'pendente', criado: p.criado, alvo: p.alvo }; salvar();
-  DB.aprov.pedir(p).catch(e => console.warn('aprov', e));
+  T.pedido[para] = { status: 'pendente', criado: p.criado, alvo: p.alvo, origem: p.origem }; salvar();
+  DB.aprov.pedir(p).catch(e => { console.warn('aprov', e); toast('O aviso ao gestor não foi enviado agora. O app tenta de novo sozinho.'); });
 }
 function aplicarAprovacao(l, p){
   const T = duoTr(l); T.apr = T.apr || {}; T.ex = T.ex || {}; T.pedido = T.pedido || {};
@@ -2413,7 +2424,14 @@ function aplicarAprovacao(l, p){
 }
 let aprovSync = 0;
 async function syncAprov(){ if (!U) return false; let mudou = false;
-  try { const ps = await DB.aprov.meus(); ps.forEach(p => { if (IDIOMAS[p.lang] && aplicarAprovacao(p.lang, p)) mudou = true; }); if (mudou) salvar(); } catch(e){ console.warn('sync aprov', e); }
+  try { const r0 = S.resetAt || 0, ps = (await DB.aprov.meus()).filter(p => (p.quando || p.criado || 0) >= r0 || p.status === 'pendente' && (p.criado || 0) >= r0);
+    ps.forEach(p => { if (IDIOMAS[p.lang] && aplicarAprovacao(p.lang, p)) mudou = true; }); if (mudou) salvar();
+    /* pedido que não chegou ao gestor (sem internet na hora): envia de novo */
+    const tr = (S.duo || {}).tr || {};
+    Object.entries(tr).forEach(([l, T]) => Object.entries(T.pedido || {}).forEach(([para, q]) => {
+      if (q && q.status === 'pendente' && !ps.some(p => p.lang === l && +p.para === +para && p.status === 'pendente'))
+        DB.aprov.pedir({ uid: U.uid, nome: U.name, email: U.email, lang: l, para: +para, alvo: q.alvo, status: 'pendente', criado: q.criado || Date.now(), origem: q.origem || 'prova' }).catch(e => console.warn('aprov reenvio', e)); }));
+  } catch(e){ console.warn('sync aprov', e); }
   aprovSync = Date.now(); return mudou; }
 
 /* ---------- trilha ---------- */
@@ -2750,6 +2768,7 @@ const DEMO = !CFG.firebase;
 
 function freshState(){ return { season: skey(), seasonPts: 0, totalPts: 0, days: {}, streak: 0, bestStreak: 0, lastDay: null, seasonRight: [], seasonReads: [], stats: {}, pref: {}, seasonTest: 0, tests: {}, done: {}, lv: {} }; }
 function rollover(){
+  const tk = Object.keys(S.tests || {}).sort(); tk.slice(0, -8).forEach(k => { const t = S.tests[k]; if (t && (t.review || t.ans)) { delete t.review; delete t.ans; } });
   if (S.season !== skey()) { S.season = skey(); S.seasonPts = 0; S.seasonRight = []; S.seasonReads = []; S.seasonTest = 0; }
   const keys = Object.keys(S.days).sort(); while (keys.length > 45) delete S.days[keys.shift()];
 }
@@ -2761,7 +2780,7 @@ const DB = {
     const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
     const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
     FB.A = auth; FB.F = fs; FB.app = app.initializeApp(CFG.firebase); FB.auth = auth.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
-    try { await auth.getRedirectResult(FB.auth); } catch(e){}
+    if (ls.get('quizrpm:redir')) { ls.del('quizrpm:redir'); try { await auth.getRedirectResult(FB.auth); } catch(e){} }  // só quando o login foi por redirecionamento (evita carregar o iframe do login a cada abertura)
     const user = await new Promise(res => { const off = auth.onAuthStateChanged(FB.auth, u => { off(); res(u); }); });
     if (!user) return null;
     if (!okMail(user.email)) { await auth.signOut(FB.auth); return null; }
@@ -2772,7 +2791,9 @@ const DB = {
     const p = new FB.A.GoogleAuthProvider(); p.setCustomParameters({ hd: CFG.domain, prompt: 'select_account' });
     let cred;
     try { cred = await FB.A.signInWithPopup(FB.auth, p); }
-    catch(e){ if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)) { await FB.A.signInWithRedirect(FB.auth, p); return null; } throw e; }
+    catch(e){ if (['auth/popup-closed-by-user','auth/user-cancelled'].includes(e.code)) return null;
+      if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code)) { ls.set('quizrpm:redir', 1); await FB.A.signInWithRedirect(FB.auth, p); return null; }
+      if (e.code === 'auth/cancelled-popup-request') return null; throw e; }
     const u = cred.user;
     if (!okMail(u.email)) { await FB.A.signOut(FB.auth); throw new Error('domain'); }
     return { uid: u.uid, name: u.displayName || nameFromMail(u.email), email: u.email, photo: u.photoURL || '' };
@@ -2781,11 +2802,35 @@ const DB = {
   async load(){
     if (DEMO) return ls.get('quizrpm:u:' + U.uid) || freshState();
     const snap = await FB.F.getDoc(FB.F.doc(FB.db, 'users', U.uid));
-    return snap.exists() && snap.data().state ? snap.data().state : freshState();
+    if (!snap.exists()) return freshState();
+    const x = snap.data();
+    if (x.stateJson) { try { return JSON.parse(x.stateJson); } catch(e){ console.warn('estado', e); } }
+    return x.state || freshState();
   },
   async save(){
+    if (!U || !S) return;
+    S.seasonPts = Math.round(+S.seasonPts || 0); S.totalPts = Math.round(+S.totalPts || 0); S.seasonTest = Math.round(+S.seasonTest || 0);
+    S.rev = (S.rev || 0) + 1;
     if (DEMO) { ls.set('quizrpm:u:' + U.uid, S); return; }
-    await FB.F.setDoc(FB.F.doc(FB.db, 'users', U.uid), { name: U.name, email: U.email, photo: U.photo, season: S.season, seasonPts: S.seasonPts, totalPts: S.totalPts, seasonTest: S.seasonTest || 0, week: weekKey(), weekScore: (S.tests[weekKey()] || {}).score ?? null, streak: S.streak, updated: FB.F.serverTimestamp(), state: S }, { merge: true });
+    /* O estado vai como texto (JSON): o Firestore recusa listas dentro de listas, valores "undefined" e alguns nomes de campo,
+       e uma recusa dessas travaria todas as gravações seguintes. Os números do ranking continuam em campos próprios. */
+    /* Dois documentos: users/{uid} guarda o progresso completo (só a própria pessoa lê);
+       rank/{uid} guarda só o que o ranking precisa, para o ranking abrir rápido mesmo com muita gente. */
+    const wt = (S.tests || {})[weekKey()] || {}, agora = FB.F.serverTimestamp(), json = JSON.stringify(S);
+    const placar = { name: U.name, photo: U.photo || '', season: S.season, seasonPts: S.seasonPts, totalPts: S.totalPts, seasonTest: S.seasonTest, week: weekKey(), weekScore: wt.done ? (wt.score ?? null) : null, streak: S.streak || 0, updated: agora };
+    try {
+      const b = FB.F.writeBatch(FB.db);
+      b.set(FB.F.doc(FB.db, 'users', U.uid), { name: U.name, email: U.email, rev: S.rev, updated: agora, stateJson: json, state: FB.F.deleteField() }, { merge: true });
+      b.set(FB.F.doc(FB.db, 'rank', U.uid), placar);
+      await b.commit(); FB.novo = true; return;
+    } catch(e){ if (!/permission/i.test(e && (e.code || e.message))) throw e; }
+    /* regras antigas (sem a coleção rank): grava tudo em users, como antes */
+    await FB.F.setDoc(FB.F.doc(FB.db, 'users', U.uid), Object.assign({ email: U.email, rev: S.rev, stateJson: json, state: FB.F.deleteField() }, placar), { merge: true });
+  },
+  async rev(){
+    if (DEMO || !U) return null;
+    const snap = await FB.F.getDoc(FB.F.doc(FB.db, 'users', U.uid));
+    return snap.exists() ? (snap.data().rev || 0) : 0;
   },
   async ranking(){
     const wt = (S.tests || {})[weekKey()] || {};
@@ -2795,7 +2840,9 @@ const DB = {
         .map(([name, s, t, st, ws]) => ({ uid: name, name, season: skey(), seasonPts: s, totalPts: t, seasonTest: st, week: weekKey(), weekScore: ws, sample: true }));
       return [...sample, me];
     }
-    const snap = await FB.F.getDocs(FB.F.collection(FB.db, 'users'));
+    let snap = null;
+    try { snap = await FB.F.getDocs(FB.F.collection(FB.db, 'rank')); } catch(e){ console.warn('rank', e); }
+    if (!snap || !snap.size) snap = await FB.F.getDocs(FB.F.collection(FB.db, 'users'));   // regras antigas
     const out = []; snap.forEach(d => { const x = d.data(); out.push({ uid: d.id, name: x.name, photo: x.photo, season: x.season, seasonPts: x.seasonPts || 0, totalPts: x.totalPts || 0, seasonTest: x.seasonTest || 0, week: x.week, weekScore: x.weekScore ?? null, me: d.id === U.uid }); });
     if (!out.some(x => x.me)) out.push(me);
     return out.map(x => x.me ? { ...x, ...me } : x);
@@ -2819,7 +2866,27 @@ DB.aprov = {
 function okMail(m){ return String(m || '').toLowerCase().endsWith('@' + CFG.domain); }
 function nameFromMail(m){ return String(m).split('@')[0].split(/[._-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' '); }
 let saveT = null;
-function save(){ clearTimeout(saveT); saveT = setTimeout(() => DB.save().catch(e => console.warn('save', e)), 500); }
+let saveErrAt = 0, saveFail = false;
+function saveNow(){ clearTimeout(saveT); saveT = null; if (!U || !S) return Promise.resolve();
+  return DB.save().then(() => { if (saveFail) { saveFail = false; toast('Conexão de volta: progresso salvo ✓'); } })
+    .catch(e => { console.warn('save', e); saveFail = true;
+      if (Date.now() - saveErrAt > 20000) { saveErrAt = Date.now(); toast(/permission/i.test(e && (e.code || e.message)) ? 'O servidor recusou a gravação. Avise o Gabriel.' : 'Sem conexão: seu progresso será salvo quando a internet voltar.'); }
+      clearTimeout(saveT); saveT = setTimeout(saveNow, 15000); }); }
+function save(){ clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
+/* grava na hora se a pessoa fechar ou trocar de aba com algo pendente */
+addEventListener('pagehide', () => { if (saveT) saveNow(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (saveT) saveNow(); return; }
+  checaOutroAparelho(); });
+/* Se a pessoa usou o app em outro aparelho, ao voltar para esta aba ela recebe o progresso mais novo. */
+let revAt = 0;
+async function checaOutroAparelho(){
+  if (DEMO || !U || !S || saveT || Date.now() - revAt < 5000) return; revAt = Date.now();
+  try { const r = await DB.rev(); if (r != null && r > (S.rev || 0) && !saveT) {
+    const novo = await DB.load(); if (!novo || saveT) return;
+    S = { ...freshState(), ...novo }; S.pref = S.pref || {}; S.tests = S.tests || {}; S.done = S.done || {}; S.lv = S.lv || {}; rollover();
+    try { duoFechar(); } catch(e){} closeSheet(); FEED = []; feedPos = 0; lockI = null; rankCache = null; render();
+    toast('Progresso atualizado com o que você fez em outro aparelho'); } } catch(e){ console.warn('rev', e); } }
 
 /* ======================= PONTUAÇÃO ======================= */
 const MODES = ['quiz', 'lang', 'read'];
@@ -3033,6 +3100,8 @@ function scrollCard(d){ const f = feedEl(); if (!f || lockI !== null) return; f.
 function regenerateAfter(i){
   FEED.splice(i + 1); document.querySelectorAll('.rc').forEach(e => { if (+e.dataset.i > i) e.remove(); });
   lastRead = FEED.reduce((a, c, k) => c.type === 'read' ? k : a, -99);
+  const t = S.tests[weekKey()];
+  if (testOpen() && !(t && t.done) && !FEED.some(c => c.type === 'teste')) { FEED.push({ type: 'teste', key: 'teste', st: {} }); const f = feedEl(); if (f) { f.insertAdjacentHTML('beforeend', section(FEED.length - 1)); fitCard(f.lastElementChild); } }
   appendCards(3);
 }
 function measure(){
@@ -3192,7 +3261,7 @@ function testFinish(){
   clearInterval(tTimer);
   const rec = S.tests[T.wk], qs = T.qs;
   const score = qs.reduce((a, q, i) => a + (rec.ans[i] === q.a ? 1 : 0), 0), pts = score * CFG.test.pts;
-  Object.assign(rec, { done: true, score, total: qs.length, pts, review: qs.map((q, i) => [q.q, q.o[q.a], rec.ans[i] === q.a]) });
+  Object.assign(rec, { done: true, score, total: qs.length, pts, review: qs.map((q, i) => ({ q: q.q, a: q.o[q.a], ok: rec.ans[i] === q.a })) });
   rollover(); S.seasonPts += pts; S.totalPts += pts; S.seasonTest = (S.seasonTest || 0) + pts; rankCache = null; save();
   try { SFX.sucesso(); } catch(e){}
   T = null; testResult(rec);
@@ -3204,7 +3273,7 @@ function testResult(t){
     <h1 style="font-size:28px">Teste da semana concluído</h1>
     <div style="font-family:Outfit,sans-serif;font-weight:700;font-size:64px;color:var(--blue);line-height:1">${t.score}/${t.total}</div>
     <p class="mut" style="margin:0">+${t.pts} pts no ranking da temporada</p></div>
-  <div class="tres">${(t.review || []).map(([q, a, ok]) => `<div><b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '✓' : '✗'}</b><span>${esc(q)}${ok ? '' : `<br><span class="mut">Certa: ${esc(a)}</span>`}</span></div>`).join('')}</div>
+  <div class="tres">${(t.review || []).map(r => Array.isArray(r) ? { q: r[0], a: r[1], ok: r[2] } : r).map(({ q, a, ok }) => `<div><b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '✓' : '✗'}</b><span>${esc(q)}${ok ? '' : `<br><span class="mut">Certa: ${esc(a)}</span>`}</span></div>`).join('')}</div>
   <button class="btn" data-act="test:close" style="margin-top:8px">Voltar</button></div>`;
 }
 function testAct(x){
@@ -3422,27 +3491,36 @@ document.addEventListener('keydown', e => {
 });
 
 /* ======================= LOGIN ======================= */
+function bootMsg(msg, retry){ const b = $('#boot'); if (!b) return; b.hidden = false; $('#bootMsg').textContent = msg; $('#bootTry').hidden = !retry; if (retry) $('#bootTry').onclick = retry; }
+function bootDone(){ const b = $('#boot'); if (b) b.hidden = true; }
 async function enter(user){
-  U = user; S = await DB.load(); S = { ...freshState(), ...S }; S.pref = S.pref || {}; S.tests = S.tests || {}; S.done = S.done || {}; S.lv = S.lv || {}; (S.seasonRight || []).forEach(id => { S.done[id] = true; }); rollover(); testRecover();
+  let st;
+  bootMsg('Carregando o seu progresso…'); U = user; S = null;
+  try { st = await DB.load(); }
+  catch(e){ console.warn('load', e); bootMsg('Não foi possível carregar o seu progresso. Confira a internet e tente de novo.', () => enter(user)); return; }
+  bootDone();
+  S = { ...freshState(), ...st }; S.pref = S.pref || {}; S.tests = S.tests || {}; S.done = S.done || {}; S.lv = S.lv || {}; (S.seasonRight || []).forEach(id => { S.done[id] = true; }); rollover(); testRecover();
   FEED = []; feedPos = 0; lockI = null;
   $('#login').hidden = true; $('#app').hidden = false; view = 'estudos'; render();
   try { MUSICA.voltar('saiu'); MUSICA.ui(); } catch(e){}
-  syncAprov().then(m => { if (m && view === 'perfil') render(); }); setTimeout(() => avisoAdmin(true), 1200);
+  syncAprov().then(m => { if (m && view === 'perfil') render(); }); setTimeout(() => avisoAdmin(true), 1200); save();
 }
 let resetAsk = false;
 async function resetTudo(){
   resetAsk = false; clearTimeout(saveT); try { duoFechar(); } catch(e){}
-  S = { ...freshState(), pref: {}, tests: {}, done: {}, lv: {} }; delete S.langs; delete S.duo;
+  const rev = S.rev || 0; S = { ...freshState(), pref: {}, tests: {}, done: {}, lv: {}, rev, resetAt: Date.now() }; delete S.langs; delete S.duo;
   FEED = []; feedPos = 0; lockI = null; rankCache = null; langDraft = null;
-  try { await DB.save(); } catch(e){ console.warn('reset', e); }
+  try { await saveNow(); } catch(e){ console.warn('reset', e); }
   view = 'estudos'; render(); toast('Progresso apagado. Boa jornada!');
 }
-async function logout(){ await DB.logout(); closeSheet(); try { duoFechar(); } catch(e){} try { MUSICA.pausar('saiu'); const mp = document.getElementById('musPop'); if (mp) mp.remove(); } catch(e){} U = S = null; FEED = []; rankCache = null; document.documentElement.classList.remove('feedmode'); $('#app').hidden = true; $('#login').hidden = false; }
+async function logout(){ if (saveT) { try { await saveNow(); } catch(e){} } clearTimeout(saveT); saveT = null; await DB.logout(); closeSheet(); try { duoFechar(); } catch(e){} try { MUSICA.pausar('saiu'); const mp = document.getElementById('musPop'); if (mp) mp.remove(); } catch(e){} U = S = null; FEED = []; rankCache = null; document.documentElement.classList.remove('feedmode'); $('#app').hidden = true; $('#login').hidden = false; }
 $('#gbtn').addEventListener('click', async () => {
   $('#lgerr').textContent = '';
   if (DEMO) { $('#demoBox').hidden = false; $('#dmail').focus(); return; }
-  try { const u = await DB.login(); if (u) enter(u); }
-  catch(e){ $('#lgerr').textContent = e.message === 'domain' ? `Use uma conta @${CFG.domain}.` : 'Não foi possível entrar. Tente de novo.'; }
+  const gb = $('#gbtn'); if (gb.disabled) return; gb.disabled = true;
+  try { const u = await DB.login(); if (u) await enter(u); }
+  catch(e){ console.warn('login', e); $('#lgerr').textContent = e.message === 'domain' ? `Use uma conta @${CFG.domain}.` : e.code === 'auth/network-request-failed' ? 'Sem conexão. Confira a internet e tente de novo.' : e.code === 'auth/unauthorized-domain' ? 'Este endereço ainda não foi liberado no login. Avise o Gabriel.' : 'Não foi possível entrar. Tente de novo.'; }
+  finally { gb.disabled = false; }
 });
 $('#demoBox').addEventListener('submit', async ev => {
   ev.preventDefault(); const m = $('#dmail').value.trim().toLowerCase();
@@ -3452,8 +3530,8 @@ $('#demoBox').addEventListener('submit', async ev => {
 (async () => {
   if (DEMO) $('#demoNote').hidden = false;
   let u = null;
-  try { u = await DB.init(); } catch(e){ console.warn(e); $('#lgerr').textContent = 'Não foi possível conectar ao servidor.'; }
-  if (u) enter(u); else $('#login').hidden = false;
+  try { u = await DB.init(); } catch(e){ console.warn(e); bootMsg('Não foi possível conectar ao servidor. Confira a internet e tente de novo.', () => location.reload()); return; }
+  if (u) enter(u); else { bootDone(); $('#login').hidden = false; }
 })();
 
 }

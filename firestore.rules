@@ -9,15 +9,17 @@ service cloud.firestore {
         && request.auth.token.email.matches('.*@rpmdobrasil[.]com[.]br$');
     }
 
-    // Trava básica contra fraude: cada gravação só pode somar até 200 pontos na temporada
+    // Trava básica contra fraude no ranking: cada gravação só pode somar até 400 pontos na temporada.
+    // Pode diminuir (quando a pessoa usa "Recomeçar do zero"). O primeiro registro aceita até 5.000
+    // (o máximo possível em um mês), para quem já tinha pontos antes do ranking separado.
     function okPts() {
       let n = request.resource.data;
-      return n.seasonPts is int && n.totalPts is int
-        && ((resource == null && n.seasonPts <= 200)
-         || (resource != null && n.season != resource.data.season && n.seasonPts <= 200)
+      return n.seasonPts is number && n.totalPts is number
+        && n.seasonPts >= 0 && n.totalPts >= 0
+        && ((resource == null && n.seasonPts <= 5000)
+         || (resource != null && n.season != resource.data.season && n.seasonPts <= 400)
          || (resource != null && n.season == resource.data.season
-             && n.seasonPts >= resource.data.seasonPts
-             && n.seasonPts <= resource.data.seasonPts + 200));
+             && n.seasonPts <= resource.data.seasonPts + 400));
     }
 
     // Gestores que aprovam a passagem de nível nos idiomas (mesma lista de CFG.admins no index.html)
@@ -36,7 +38,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Progresso completo de cada pessoa: só ela lê e grava.
     match /users/{uid} {
+      allow read, create, update: if isRpm() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Placar público do ranking (nome, foto e pontos): toda a empresa lê; cada um grava o seu.
+    match /rank/{uid} {
       allow read: if isRpm();
       allow create, update: if isRpm() && request.auth.uid == uid && okPts();
       allow delete: if false;
